@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Niranjan V :: root@portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=JetBrains+Mono:wght@400;500;700;800&family=Oxanium:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#060a08;
+    --bg2:#0b1410;
+    --green:#39ff8a;
+    --cyan:#3df3ff;
+    --amber:#ffb84d;
+    --dim:#5c7a6c;
+    --line:#15281f;
+    --red:#ff5566;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg);
+    color:var(--green);
+    font-family:'JetBrains Mono', monospace;
+    overflow-x:hidden;
+  }
+  ::selection{background:var(--green);color:#000;}
+  ::-webkit-scrollbar{width:10px;}
+  ::-webkit-scrollbar-track{background:var(--bg2);}
+  ::-webkit-scrollbar-thumb{background:var(--line);border:1px solid var(--green);}
+
+  /* ===================== BIOS BOOT ===================== */
+  #bios{
+    position:fixed;inset:0;background:#000;color:#bfffd0;
+    font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.6;
+    padding:30px 40px;z-index:9999;
+    display:flex;flex-direction:column;
+    transition:opacity .6s ease, visibility .6s ease;
+  }
+  #bios.hidden{opacity:0;visibility:hidden;pointer-events:none;}
+  #bios .line{opacity:0;animation:appear .05s forwards;white-space:pre-wrap;}
+  #bios .ok{color:var(--green);}
+  #bios .warn{color:var(--amber);}
+  #bios .blink-cursor{display:inline-block;width:8px;background:var(--green);animation:blink 1s step-end infinite;}
+  @keyframes appear{to{opacity:1;}}
+  @keyframes blink{50%{opacity:0;}}
+  #bios .progress-wrap{margin-top:10px;border:1px solid #2a4a3a;width:300px;height:12px;}
+  #bios .progress-bar{height:100%;width:0%;background:var(--green);transition:width .1s linear;}
+  #bios .footer{margin-top:auto;color:var(--dim);font-size:11px;}
+
+  /* ===================== SCANLINES / GRAIN ===================== */
+  .crt-overlay{
+    position:fixed;inset:0;pointer-events:none;z-index:9998;
+    background:repeating-linear-gradient(
+      to bottom,
+      rgba(0,0,0,0) 0px,
+      rgba(0,0,0,0) 2px,
+      rgba(0,0,0,0.12) 3px
+    );
+    mix-blend-mode:overlay;
+    opacity:.5;
+  }
+
+  /* ===================== NAVBAR ===================== */
+  nav{
+    position:sticky;top:0;z-index:500;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:10px 24px;
+    background:rgba(6,10,8,0.85);
+    border-bottom:1px solid var(--line);
+    backdrop-filter:blur(6px);
+    font-size:12px;
+  }
+  .nav-left{display:flex;align-items:center;gap:14px;}
+  .nav-dots{display:flex;gap:6px;}
+  .nav-dots span{width:10px;height:10px;border-radius:50%;display:inline-block;}
+  .dot-r{background:var(--red);}
+  .dot-y{background:var(--amber);}
+  .dot-g{background:var(--green);}
+  .nav-title{color:var(--cyan);letter-spacing:1px;}
+  .nav-links{display:flex;gap:18px;list-style:none;}
+  .nav-links a{
+    color:var(--dim);text-decoration:none;font-size:12px;
+    letter-spacing:1px;text-transform:uppercase;
+    transition:color .2s, text-shadow .2s;
+    position:relative;
+  }
+  .nav-links a:hover, .nav-links a:focus-visible{
+    color:var(--green);
+    text-shadow:0 0 8px var(--green);
+  }
+  .nav-links a::before{content:'./';color:var(--dim);}
+  .nav-right{display:flex;align-items:center;gap:16px;color:var(--amber);font-size:12px;}
+  #clock{color:var(--cyan);font-weight:700;letter-spacing:1px;}
+  .status-led{
+    width:8px;height:8px;border-radius:50%;background:var(--green);
+    box-shadow:0 0 6px var(--green);
+    animation:pulse 2s infinite;
+  }
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:.3;}}
+
+  @media (max-width:760px){
+    .nav-links{display:none;}
+  }
+
+  /* ===================== LAYOUT GENERAL ===================== */
+  main{position:relative;}
+  section{
+    padding:90px 6vw;
+    border-bottom:1px solid var(--line);
+    position:relative;
+  }
+  .eyebrow{
+    color:var(--amber);font-size:12px;letter-spacing:3px;
+    text-transform:uppercase;margin-bottom:14px;
+    display:flex;align-items:center;gap:10px;
+  }
+  .eyebrow::before{content:'//';color:var(--dim);}
+  .eyebrow::after{
+    content:'';flex:1;height:1px;background:var(--line);
+  }
+  h2.section-title{
+    font-family:'Bebas Neue',sans-serif;
+    font-size:clamp(2.2rem,6vw,3.8rem);
+    color:var(--cyan);
+    letter-spacing:3px;
+    text-shadow:0 0 14px rgba(61,243,255,0.25);
+    margin-bottom:40px;
+  }
+
+  /* ===================== HERO ===================== */
+  #hero{
+    min-height:92vh;
+    display:flex;flex-direction:column;justify-content:center;
+    padding-top:60px;
+    background:
+      radial-gradient(circle at 80% 20%, rgba(61,243,255,0.07), transparent 40%),
+      radial-gradient(circle at 10% 80%, rgba(57,255,138,0.06), transparent 40%),
+      var(--bg);
+  }
+  .hero-tag{
+    font-family:'Oxanium',sans-serif;
+    color:var(--amber);
+    font-size:13px;
+    letter-spacing:4px;
+    text-transform:uppercase;
+    margin-bottom:18px;
+  }
+  .hero-tag::before{content:'[ '; color:var(--dim);}
+  .hero-tag::after{content:' ]'; color:var(--dim);}
+
+  .glitch-title{
+    font-family:'Bebas Neue',sans-serif;
+    font-size:clamp(3rem,11vw,8.5rem);
+    line-height:0.95;
+    letter-spacing:4px;
+    color:var(--green);
+    position:relative;
+    text-shadow:0 0 18px rgba(57,255,138,0.35);
+    width:fit-content;
+  }
+  .glitch-title::before,
+  .glitch-title::after{
+    content:attr(data-text);
+    position:absolute;top:0;left:0;width:100%;
+    background:var(--bg);
+    overflow:hidden;
+    clip-path: inset(0 0 0 0);
+  }
+  .glitch-title::before{
+    color:var(--cyan);
+    animation: glitch-1 4.5s infinite linear;
+    z-index:-1;
+  }
+  .glitch-title::after{
+    color:var(--amber);
+    animation: glitch-2 6s infinite linear;
+    z-index:-1;
+  }
+  @keyframes glitch-1{
+    0%,90%,100%{ clip-path: inset(0 0 100% 0); transform:translate(0,0);}
+    91%{ clip-path: inset(20% 0 60% 0); transform:translate(-4px,-2px);}
+    93%{ clip-path: inset(50% 0 10% 0); transform:translate(4px,2px);}
+    95%{ clip-path: inset(10% 0 80% 0); transform:translate(-3px,1px);}
+    97%{ clip-path: inset(70% 0 5% 0); transform:translate(2px,-1px);}
+  }
+  @keyframes glitch-2{
+    0%,92%,100%{ clip-path: inset(0 0 100% 0); transform:translate(0,0);}
+    93%{ clip-path: inset(60% 0 5% 0); transform:translate(3px,1px);}
+    95.5%{ clip-path: inset(5% 0 70% 0); transform:translate(-3px,-1px);}
+    98%{ clip-path: inset(35% 0 45% 0); transform:translate(2px,2px);}
+  }
+
+  .hero-role{
+    font-family:'Oxanium',sans-serif;
+    font-size:clamp(1rem,2.6vw,1.6rem);
+    color:var(--cyan);
+    margin-top:14px;
+    letter-spacing:2px;
+  }
+
+  .terminal{
+    margin-top:40px;
+    max-width:640px;
+    background:rgba(10,20,15,0.8);
+    border:1px solid var(--line);
+    border-radius:8px;
+    box-shadow:0 0 30px rgba(57,255,138,0.06);
+    overflow:hidden;
+  }
+  .terminal-head{
+    display:flex;align-items:center;gap:8px;
+    padding:8px 12px;background:#0d1814;border-bottom:1px solid var(--line);
+    font-size:11px;color:var(--dim);letter-spacing:1px;
+  }
+  .terminal-head span.dot{width:9px;height:9px;border-radius:50%;}
+  .terminal-body{
+    padding:18px 16px;font-size:13.5px;line-height:1.7;min-height:120px;
+  }
+  .terminal-body .prompt{color:var(--amber);}
+  .terminal-body .path{color:var(--cyan);}
+  #typed-line{color:var(--green);}
+  .cursor{
+    display:inline-block;width:9px;height:1em;background:var(--green);
+    vertical-align:text-bottom;animation:blink 1s step-end infinite;
+    margin-left:2px;
+  }
+
+  .hero-cta{
+    display:flex;gap:16px;margin-top:36px;flex-wrap:wrap;
+  }
+  .btn{
+    font-family:'JetBrains Mono',monospace;
+    font-size:13px;letter-spacing:1px;text-transform:uppercase;
+    padding:13px 26px;border:1px solid var(--green);color:var(--green);
+    background:transparent;text-decoration:none;
+    transition:all .2s ease;
+    position:relative;
+  }
+  .btn:hover, .btn:focus-visible{
+    background:var(--green);color:#04130a;
+    box-shadow:0 0 22px rgba(57,255,138,0.5);
+  }
+  .btn.alt{border-color:var(--cyan);color:var(--cyan);}
+  .btn.alt:hover{background:var(--cyan);color:#04130a;box-shadow:0 0 22px rgba(61,243,255,0.5);}
+
+  /* ===================== SKILLS ===================== */
+  .skills-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+    gap:18px;
+  }
+  .skill-card{
+    background:var(--bg2);
+    border:1px solid var(--line);
+    padding:20px;
+    transition:border-color .25s, transform .25s, box-shadow .25s;
+  }
+  .skill-card:hover{
+    border-color:var(--cyan);
+    transform:translateY(-4px);
+    box-shadow:0 6px 24px rgba(61,243,255,0.12);
+  }
+  .skill-card h3{
+    font-family:'Oxanium',sans-serif;
+    color:var(--amber);font-size:14px;letter-spacing:2px;
+    text-transform:uppercase;margin-bottom:10px;
+    display:flex;justify-content:space-between;align-items:center;
+  }
+  .skill-card h3::after{content:attr(data-id);color:var(--dim);font-size:11px;font-weight:400;}
+  .skill-card ul{list-style:none;font-size:13px;color:#bcffd6;line-height:1.9;}
+  .skill-card ul li::before{content:'▸ ';color:var(--green);}
+
+  /* ===================== TIMELINE ===================== */
+  .timeline{
+    position:relative;padding-left:30px;
+  }
+  .timeline::before{
+    content:'';position:absolute;left:6px;top:0;bottom:0;width:2px;
+    background:linear-gradient(to bottom, var(--green), var(--cyan), var(--amber));
+    box-shadow:0 0 8px var(--green);
+  }
+  .t-item{position:relative;padding:0 0 46px 26px;}
+  .t-item:last-child{padding-bottom:0;}
+  .t-item::before{
+    content:'';position:absolute;left:-29px;top:4px;width:14px;height:14px;
+    background:var(--bg);border:2px solid var(--green);border-radius:50%;
+    box-shadow:0 0 10px var(--green);
+  }
+  .t-date{
+    font-family:'Oxanium',sans-serif;color:var(--amber);
+    font-size:12px;letter-spacing:2px;text-transform:uppercase;margin-bottom:6px;
+  }
+  .t-title{color:var(--cyan);font-size:16px;font-weight:700;margin-bottom:6px;}
+  .t-sub{color:var(--dim);font-size:12.5px;margin-bottom:10px;}
+  .t-desc{font-size:13px;color:#bcffd6;line-height:1.8;}
+
+  /* ===================== PROJECTS ===================== */
+  .projects-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(300px,1fr));
+    gap:22px;
+  }
+  .project-card{
+    background:var(--bg2);
+    border:1px solid var(--line);
+    display:flex;flex-direction:column;
+    transition:transform .25s, box-shadow .25s, border-color .25s;
+  }
+  .project-card:hover{
+    transform:translateY(-5px);
+    border-color:var(--green);
+    box-shadow:0 8px 30px rgba(57,255,138,0.12);
+  }
+  .project-head{
+    padding:14px 18px;border-bottom:1px solid var(--line);
+    display:flex;justify-content:space-between;align-items:center;
+    font-size:11px;color:var(--dim);letter-spacing:1px;
+  }
+  .project-head .ext{color:var(--amber);}
+  .project-body{padding:18px;flex:1;display:flex;flex-direction:column;}
+  .project-body h3{
+    font-family:'Oxanium',sans-serif;
+    color:var(--green);font-size:17px;letter-spacing:1px;margin-bottom:4px;
+  }
+  .project-date{font-size:11px;color:var(--dim);margin-bottom:12px;letter-spacing:1px;}
+  .project-body p{font-size:13px;color:#bcffd6;line-height:1.8;flex:1;}
+  .stack{
+    display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;
+  }
+  .stack span{
+    font-size:11px;padding:4px 8px;border:1px solid var(--line);
+    color:var(--cyan);letter-spacing:1px;
+  }
+
+  /* ===================== CONTACT ===================== */
+  #contact{padding-bottom:140px;}
+  .contact-grid{
+    display:grid;grid-template-columns:1fr 1fr;gap:40px;
+  }
+  @media (max-width:800px){.contact-grid{grid-template-columns:1fr;}}
+  .contact-info p{font-size:14px;color:#bcffd6;line-height:2;margin-bottom:6px;}
+  .contact-info a{color:var(--cyan);text-decoration:none;border-bottom:1px dashed var(--cyan);}
+  .contact-info a:hover{color:var(--green);border-color:var(--green);}
+  .contact-info .field{color:var(--amber);}
+
+  .terminal.contact-term{max-width:100%;}
+  .contact-term .terminal-body{
+    min-height:240px;
+    display:flex;flex-direction:column;
+    font-size:13px;
+  }
+  #term-output{flex:1;overflow-y:auto;max-height:240px;margin-bottom:10px;}
+  #term-output p{margin-bottom:4px;word-break:break-word;}
+  #term-output .sys{color:var(--dim);}
+  #term-output .ans{color:var(--green);}
+  .term-input-row{display:flex;align-items:center;gap:6px;border-top:1px solid var(--line);padding-top:10px;}
+  .term-input-row .prompt{color:var(--amber);}
+  #term-input{
+    flex:1;background:transparent;border:none;outline:none;
+    color:var(--green);font-family:'JetBrains Mono',monospace;font-size:13px;
+    caret-color:var(--green);
+  }
+
+  footer{
+    text-align:center;padding:28px;color:var(--dim);font-size:11px;letter-spacing:2px;
+  }
+  footer span{color:var(--green);}
+</style>
+</head>
+<body>
+
+<!-- BIOS BOOT -->
+<div id="bios">
+  <div id="bios-lines"></div>
+  <div class="footer">PRESS ANY KEY TO SKIP BOOT SEQUENCE</div>
+</div>
+
+<div class="crt-overlay"></div>
+
+<!-- NAVBAR -->
+<nav>
+  <div class="nav-left">
+    <div class="nav-dots">
+      <span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span>
+    </div>
+    <span class="nav-title">niranjan@root:~$</span>
+  </div>
+  <ul class="nav-links">
+    <li><a href="#hero">home</a></li>
+    <li><a href="#skills">skills</a></li>
+    <li><a href="#experience">education</a></li>
+    <li><a href="#projects">projects</a></li>
+    <li><a href="#contact">contact</a></li>
+  </ul>
+  <div class="nav-right">
+    <span class="status-led"></span>
+    <span id="clock">00:00:00</span>
+  </div>
+</nav>
+
+<main>
+  <!-- HERO -->
+  <section id="hero">
+    <div class="hero-tag">system online // candidate profile loaded</div>
+    <h1 class="glitch-title" data-text="NIRANJAN V">NIRANJAN V</h1>
+    <div class="hero-role">Software Developer · ML / AI Enthusiast · Full-Stack Engineer</div>
+
+    <div class="terminal">
+      <div class="terminal-head">
+        <span class="dot" style="background:var(--red)"></span>
+        <span class="dot" style="background:var(--amber)"></span>
+        <span class="dot" style="background:var(--green)"></span>
+        &nbsp;guest@niranjan-os: ~/about
+      </div>
+      <div class="terminal-body">
+        <span class="prompt">guest@portfolio</span>:<span class="path">~$</span>
+        <span id="typed-line"></span><span class="cursor"></span>
+      </div>
+    </div>
+
+    <div class="hero-cta">
+      <a class="btn" href="#projects">view_projects.sh</a>
+      <a class="btn alt" href="#contact">open_terminal.sh</a>
+    </div>
+  </section>
+
+  <!-- SKILLS -->
+  <section id="skills">
+    <div class="eyebrow">tech_stack.cfg</div>
+    <h2 class="section-title">SKILLS &amp; TOOLS</h2>
+    <div class="skills-grid">
+      <div class="skill-card">
+        <h3 data-id="LANG">Languages</h3>
+        <ul>
+          <li>C</li>
+          <li>Java</li>
+          <li>Python</li>
+        </ul>
+      </div>
+      <div class="skill-card">
+        <h3 data-id="WEB">Web Technologies</h3>
+        <ul>
+          <li>HTML5 / CSS3</li>
+          <li>JavaScript</li>
+          <li>React JS</li>
+        </ul>
+      </div>
+      <div class="skill-card">
+        <h3 data-id="BACK">Backend &amp; APIs</h3>
+        <ul>
+          <li>PHP</li>
+          <li>RESTful API Development</li>
+          <li>Flask, Django, Spring Boot</li>
+        </ul>
+      </div>
+      <div class="skill-card">
+        <h3 data-id="DB">Databases</h3>
+        <ul>
+          <li>MySQL</li>
+          <li>Oracle (basic)</li>
+        </ul>
+      </div>
+      <div class="skill-card">
+        <h3 data-id="ML">ML / AI</h3>
+        <ul>
+          <li>TensorFlow, PyTorch, Keras</li>
+          <li>pandas, NumPy, Scikit-learn</li>
+          <li>Generative AI, LLMs, NLP basics</li>
+          <li>LangChain, ChromaDB, Agentic AI</li>
+        </ul>
+      </div>
+      <div class="skill-card">
+        <h3 data-id="DS">Data Science</h3>
+        <ul>
+          <li>pandas, NumPy</li>
+          <li>Scikit-learn</li>
+          <li>Data Cleaning &amp; Analysis</li>
+          <li>Model Building &amp; Evaluation</li>
+        </ul>
+      </div>
+      <div class="skill-card">
+        <h3 data-id="DEVOPS">DevOps &amp; Cloud</h3>
+        <ul>
+          <li>Docker, Kubernetes</li>
+          <li>Jenkins, CI/CD Pipelines</li>
+          <li>GCP (familiar exposure)</li>
+        </ul>
+      </div>
+      <div class="skill-card">
+        <h3 data-id="TOOLS">Tools</h3>
+        <ul>
+          <li>Git, GitHub, VS Code</li>
+          <li>JUnit, Maven</li>
+          <li>GitHub Copilot, ChatGPT (LLM APIs)</li>
+          <li>Power Automate (basic)</li>
+        </ul>
+      </div>
+      <div class="skill-card">
+        <h3 data-id="PROC">Process &amp; Docs</h3>
+        <ul>
+          <li>Agile Development, SDLC</li>
+          <li>Requirements Gathering</li>
+          <li>SRS, Functional Specs, Test Plans</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- EXPERIENCE / EDUCATION TIMELINE -->
+  <section id="experience">
+    <div class="eyebrow">history.log</div>
+    <h2 class="section-title">EDUCATION &amp; CERTIFICATIONS</h2>
+    <div class="timeline">
+      <div class="t-item">
+        <div class="t-date">2026 — Present</div>
+        <div class="t-title">Data Science — Fresher</div>
+        <div class="t-sub">Open to opportunities · Entry-level Data Scientist / ML Engineer</div>
+        <div class="t-desc">Seeking a fresher role in Data Science, applying skills in Python, pandas, NumPy, Scikit-learn, and machine learning to solve real-world problems.</div>
+      </div>
+      <div class="t-item">
+        <div class="t-date">2024 — 2026</div>
+        <div class="t-title">MCA in Computer Applications</div>
+        <div class="t-sub">VVCE, Mysore, India · SGPA: 7.28</div>
+        <div class="t-desc">Postgraduate study focused on software development, machine learning, and systems design.</div>
+      </div>
+      <div class="t-item">
+        <div class="t-date">2021 — 2024</div>
+        <div class="t-title">BCA in Computer Applications</div>
+        <div class="t-sub">St Joseph's First Grade College, Mysore, India · CGPA: 6.25</div>
+        <div class="t-desc">Foundational degree covering programming, databases, and web technologies.</div>
+      </div>
+      <div class="t-item">
+        <div class="t-date">2018 — 2020</div>
+        <div class="t-title">PUC — Commerce (Computer Science)</div>
+        <div class="t-sub">Maharshi High School, Mysore, India · Percentage: 65%</div>
+        <div class="t-desc">Pre-university coursework combining commerce fundamentals with computer science.</div>
+      </div>
+      <div class="t-item">
+        <div class="t-date">2017 — 2018</div>
+        <div class="t-title">High School</div>
+        <div class="t-sub">GSI Institution, Mysore, India · Percentage: 64.64%</div>
+        <div class="t-desc">Completed secondary education.</div>
+      </div>
+      <div class="t-item">
+        <div class="t-date">Oct 2025</div>
+        <div class="t-title">Cisco Certifications</div>
+        <div class="t-sub">Introduction to Cyber Security · Introduction to Modern AI · Network Basics</div>
+        <div class="t-desc">Completed three certification courses from Cisco covering cybersecurity fundamentals, modern AI concepts, and networking basics.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROJECTS -->
+  <section id="projects">
+    <div class="eyebrow">~/projects --list</div>
+    <h2 class="section-title">PROJECTS</h2>
+    <div class="projects-grid">
+      <div class="project-card">
+        <div class="project-head"><span>restaurant-management<span class="ext">.sys</span></span><span>Dec 2023</span></div>
+        <div class="project-body">
+          <h3>Restaurant Management System</h3>
+          <div class="project-date">Full-stack web application</div>
+          <p>Streamlines restaurant operations including order tracking and table management, with efficient database queries for faster data retrieval and an improved UI.</p>
+          <div class="stack">
+            <span>HTML5</span><span>CSS3</span><span>JavaScript</span><span>PHP</span><span>MySQL</span>
+          </div>
+        </div>
+      </div>
+      <div class="project-card">
+        <div class="project-head"><span>crop-recommendation<span class="ext">.ai</span></span><span>Jun 2024</span></div>
+        <div class="project-body">
+          <h3>Crop Recommendation System</h3>
+          <div class="project-date">AI-powered web application</div>
+          <p>Provides crop recommendations, fertilizer suggestions, and plant disease detection to assist farmers with precision farming.</p>
+          <div class="stack">
+            <span>Python</span><span>Flask</span><span>TensorFlow/Keras</span><span>OpenCV</span><span>Scikit-learn</span>
+          </div>
+        </div>
+      </div>
+      <div class="project-card">
+        <div class="project-head"><span>multi-disease-predictor<span class="ext">.ml</span></span><span>Aug 2024</span></div>
+        <div class="project-body">
+          <h3>Multiple Disease Prediction System</h3>
+          <div class="project-date">Cloud-hosted ML web app</div>
+          <p>Predicts diseases such as heart disease, diabetes, and Parkinson's, with a focus on real-time prediction, scalability, and accessibility for medical professionals.</p>
+          <div class="stack">
+            <span>Python</span><span>Flask</span><span>TensorFlow/Keras</span><span>OpenCV</span><span>Scikit-learn</span><span>Streamlit</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact">
+    <div class="eyebrow">connect.sh --init</div>
+    <h2 class="section-title">CONTACT</h2>
+    <div class="contact-grid">
+      <div class="contact-info">
+        <p><span class="field">EMAIL</span> &nbsp;:: <a href="mailto:vniranjan354@gmail.com">vniranjan354@gmail.com</a></p>
+        <p><span class="field">PHONE</span> &nbsp;:: 9902539646</p>
+        <p><span class="field">LINKEDIN</span> :: <a href="#" target="_blank" rel="noopener">linkedin.com/in/niranjan-v</a></p>
+        <p><span class="field">GITHUB</span> &nbsp;:: <a href="#" target="_blank" rel="noopener">github.com/niranjan-v</a></p>
+        <p style="margin-top:18px;color:var(--dim);font-size:12px;">Type <span style="color:var(--green)">help</span> in the terminal to see available commands.</p>
+      </div>
+      <div class="terminal contact-term">
+        <div class="terminal-head">
+          <span class="dot" style="background:var(--red)"></span>
+          <span class="dot" style="background:var(--amber)"></span>
+          <span class="dot" style="background:var(--green)"></span>
+          &nbsp;guest@niranjan-os: ~/contact
+        </div>
+        <div class="terminal-body">
+          <div id="term-output">
+            <p class="sys">Welcome to niranjan-os v1.0.0</p>
+            <p class="sys">Type 'help' for a list of commands.</p>
+          </div>
+          <div class="term-input-row">
+            <span class="prompt">guest@portfolio</span>:<span class="path">~$</span>
+            <input type="text" id="term-input" autocomplete="off" spellcheck="false" aria-label="Terminal command input">
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>© 2026 NIRANJAN V — <span>SYSTEM STATUS: OPERATIONAL</span></footer>
+
+<script>
+// ===================== BIOS BOOT SEQUENCE =====================
+(function(){
+  const biosLines = [
+    "Niranjan-OS BIOS v2.6.26",
+    "Copyright (C) 2026 niranjan-systems. All rights reserved.",
+    "",
+    "CPU: Core-Dev x64 @ 3.80GHz",
+    "Memory Test: 65536MB OK",
+    "",
+    "Detecting Primary Drive ........ [ OK ]",
+    "Loading Education Module ....... [ OK ]",
+    "Loading Skills Database ........ [ OK ]",
+    "Loading Project Repositories ... [ OK ]",
+    "Initializing Contact Daemon .... [ OK ]",
+    "",
+    "Checking certifications: CISCO_CYBERSEC, CISCO_AI, CISCO_NETWORKS ... [ OK ]",
+    "",
+    "Starting niranjan-os ..."
+  ];
+
+  const biosContainer = document.getElementById('bios-lines');
+  const bios = document.getElementById('bios');
+  let delay = 80;
+  let total = 0;
+
+  biosLines.forEach((line, i) => {
+    const div = document.createElement('div');
+    div.className = 'line';
+    if(line.includes('[ OK ]')){
+      div.innerHTML = line.replace('[ OK ]', '<span class="ok">[ OK ]</span>');
+    } else {
+      div.textContent = line;
+    }
+    div.style.animationDelay = (total/1000) + 's';
+    biosContainer.appendChild(div);
+    total += (line === "" ? 40 : delay);
+  });
+
+  // progress bar
+  const progWrap = document.createElement('div');
+  progWrap.className = 'progress-wrap';
+  const progBar = document.createElement('div');
+  progBar.className = 'progress-bar';
+  progWrap.appendChild(progBar);
+  biosContainer.appendChild(progWrap);
+
+  let pct = 0;
+  const progInterval = setInterval(()=>{
+    pct += Math.random()*18;
+    if(pct >= 100){ pct = 100; clearInterval(progInterval); }
+    progBar.style.width = pct + '%';
+  }, 140);
+
+  const finishBoot = () => {
+    bios.classList.add('hidden');
+    document.removeEventListener('keydown', finishBoot);
+    document.removeEventListener('click', finishBoot);
+  };
+
+  document.addEventListener('keydown', finishBoot);
+  document.addEventListener('click', finishBoot);
+
+  setTimeout(finishBoot, total + 1200);
+})();
+
+// ===================== LIVE CLOCK =====================
+function updateClock(){
+  const now = new Date();
+  const h = String(now.getHours()).padStart(2,'0');
+  const m = String(now.getMinutes()).padStart(2,'0');
+  const s = String(now.getSeconds()).padStart(2,'0');
+  document.getElementById('clock').textContent = `${h}:${m}:${s}`;
+}
+updateClock();
+setInterval(updateClock, 1000);
+
+// ===================== TYPING TERMINAL =====================
+(function(){
+  const target = document.getElementById('typed-line');
+  const messages = [
+    "whoami",
+    "> Niranjan V — Software Developer & ML/AI Enthusiast",
+    "cat mission.txt",
+    "> Building intelligent, full-stack solutions with clean code & curiosity.",
+    "ls ./currently_learning",
+    "> Agentic AI, LangChain, Generative AI, Cloud (GCP)"
+  ];
+  let msgIndex = 0;
+  let charIndex = 0;
+  let deleting = false;
+
+  function tick(){
+    const current = messages[msgIndex];
+    if(!deleting){
+      charIndex++;
+      target.textContent = current.slice(0, charIndex);
+      if(charIndex === current.length){
+        deleting = true;
+        setTimeout(tick, 1800);
+        return;
+      }
+      setTimeout(tick, 45);
+    } else {
+      charIndex--;
+      target.textContent = current.slice(0, charIndex);
+      if(charIndex === 0){
+        deleting = false;
+        msgIndex = (msgIndex + 1) % messages.length;
+        setTimeout(tick, 300);
+        return;
+      }
+      setTimeout(tick, 20);
+    }
+  }
+  tick();
+})();
+
+// ===================== CONTACT TERMINAL =====================
+(function(){
+  const input = document.getElementById('term-input');
+  const output = document.getElementById('term-output');
+
+  const commands = {
+    help: () => [
+      "Available commands:",
+      "  about      - short summary",
+      "  email      - show email address",
+      "  phone      - show phone number",
+      "  skills     - list top skills",
+      "  projects   - list projects",
+      "  education  - show education history",
+      "  clear      - clear the terminal",
+      "  sudo       - try it ;)"
+    ],
+    about: () => [
+      "Niranjan V — Software Developer & ML/AI enthusiast.",
+      "Pursuing MCA at VVCE, Mysore. Passionate about full-stack",
+      "development, machine learning, and generative AI."
+    ],
+    email: () => ["vniranjan354@gmail.com"],
+    phone: () => ["9902539646"],
+    skills: () => [
+      "C, Java, Python, JavaScript, React, PHP, Flask, Django,",
+      "Spring Boot, TensorFlow, PyTorch, MySQL, Docker, Kubernetes,",
+      "GCP, LangChain, Generative AI"
+    ],
+    projects: () => [
+      "1. Restaurant Management System (2023)",
+      "2. Crop Recommendation System (2024)",
+      "3. Multiple Disease Prediction System (2024)"
+    ],
+    education: () => [
+      "MCA — VVCE, Mysore (2024-2026), SGPA 7.28",
+      "BCA — St Joseph's First Grade College, Mysore (2021-2024), CGPA 6.25",
+      "PUC Commerce/CS — Maharshi High School (2018-2020), 65%"
+    ],
+    sudo: () => ["Permission denied: nice try, guest has no root access."],
+    clear: () => null
+  };
+
+  function printLines(lines, cls){
+    lines.forEach(line => {
+      const p = document.createElement('p');
+      p.className = cls || 'ans';
+      p.textContent = line;
+      output.appendChild(p);
+    });
+    output.scrollTop = output.scrollHeight;
+  }
+
+  input.addEventListener('keydown', (e) => {
+    if(e.key !== 'Enter') return;
+    const raw = input.value.trim();
+    if(raw === ''){ return; }
+
+    const echo = document.createElement('p');
+    echo.className = 'sys';
+    echo.textContent = `guest@portfolio:~$ ${raw}`;
+    output.appendChild(echo);
+
+    const cmd = raw.toLowerCase();
+    if(cmd === 'clear'){
+      output.innerHTML = '';
+    } else if(commands[cmd]){
+      const res = commands[cmd]();
+      if(res) printLines(res);
+    } else {
+      printLines([`command not found: ${raw}`, "type 'help' for a list of commands"], 'sys');
+    }
+
+    input.value = '';
+    output.scrollTop = output.scrollHeight;
+  });
+})();
+</script>
+
+</body>
+</html>
